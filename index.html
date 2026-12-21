@@ -175,4 +175,21 @@ function copyDonationAccount(){const value='212021131429';if(navigator.clipboard
 function refresh(){document.getElementById('nextNo').textContent=getNextNo();renderCatalog();renderCart();renderHistory();renderProducts();renderClients();loadSettings()}
 refresh();
 </script>
-</body></html>
+<script>(function () {
+  function actualizarBienvenida() {
+    const welcome = document.querySelector('.welcome.card');
+    if (!welcome) return;
+
+    const btnActivo = document.querySelector('nav.nav button.active, [data-tab].active');
+    const tab = btnActivo ? btnActivo.getAttribute('data-tab') : 'pos';
+
+    welcome.style.display = tab === 'pos' ? '' : 'none';
+  }
+
+  document.addEventListener('DOMContentLoaded', actualizarBienvenida);
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('nav.nav button, [data-tab]')) {
+      setTimeout(actualizarBienvenida, 20);
+    }
+  });
+})();</script></body></html>
