@@ -34,9 +34,23 @@
  </div>
 </header>
 <main class="wrap">
-<section class="welcome card" aria-label="Bienvenida"><div class="welcome-copy"><span class="eyebrow">HERRAMIENTA GRATUITA PARA EMPRENDEDORES</span><h2>Tu negocio, tus cobros, todo en orden.</h2><p>Registra ventas, controla productos, lleva el historial de tus clientes y entrega comprobantes profesionales. Personaliza el sistema con el logo y los datos de tu empresa.</p><button class="btn primary" onclick="document.querySelector('[data-tab=pos]').click();document.getElementById('tab-pos').scrollIntoView({behavior:'smooth'})">Comenzar a cobrar →</button></div><div class="welcome-mark"><div class="mark-icon">✓</div><strong>Simple. Gratis. Práctico.</strong><span>Para pequeños negocios y emprendedores.</span></div></section>
-<section id="onboarding-help" class="howto card" aria-label="Cómo usar Cobros Gratis"><div class="how-head"><div><span class="eyebrow">¿CÓMO FUNCIONA?</span><h3>Empieza en tres pasos</h3></div><span class="free-pill">100% GRATIS</span></div><div class="how-grid"><article><b>01</b><h4>Configura tu negocio</h4><p>En Configuración agrega tu nombre comercial, logo, teléfono, dirección y correo. Estos datos aparecerán en tus comprobantes.</p></article><article><b>02</b><h4>Agrega tus productos</h4><p>En Inventario registra lo que vendes, su precio y existencias. También puedes cobrar servicios o conceptos manuales.</p></article><article><b>03</b><h4>Registra y comparte</h4><p>En Facturar selecciona los productos, indica el cliente y el pago. Guarda la venta y genera el comprobante en PNG o PDF para compartirlo.</p></article></div><p class="privacy-note">Tus registros se guardan en el navegador de este dispositivo. Descarga respaldos con frecuencia. Esta versión no sincroniza automáticamente la información entre dispositivos ni crea cuentas en línea.</p></section>
+<section id="tab-pos" class="panel active">
+ <section class="welcome card" aria-label="Bienvenida">
+  <div class="welcome-copy">
+   <span class="eyebrow">HERRAMIENTA GRATUITA PARA EMPRENDEDORES</span>
+   <h2>Tu negocio, tus cobros, todo en orden.</h2>
+   <p>Registra ventas, controla productos, lleva el historial de tus clientes y entrega comprobantes profesionales. Personaliza el sistema con el logo y los datos de tu empresa.</p>
+   <button class="btn primary" onclick="document.querySelector('[data-tab=pos]').click();document.getElementById('tab-pos').scrollIntoView({behavior:'smooth'})">Comenzar a cobrar →</button>
+  </div>
+  <div class="welcome-mark">
+   <div class="mark-icon">✓</div>
+   <strong>Simple. Gratis. Práctico.</strong>
+   <span>Para pequeños negocios y emprendedores.</span>
+  </div>
+ </section>
 
+ <div class="page-head"><div><h2>Nueva venta o servicio</h2><p>Agrega productos, registra reparaciones y genera tu comprobante.</p></div><span class="status paid" id="nextNo">CC-0001</span></div>
+ ...
 <section id="tab-pos" class="panel active">
  <div class="page-head"><div><h2>Nueva venta o servicio</h2><p>Agrega productos, registra reparaciones y genera tu comprobante.</p></div><span class="status paid" id="nextNo">CC-0001</span></div>
  <div class="grid">
