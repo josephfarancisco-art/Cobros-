@@ -192,4 +192,127 @@ refresh();
       setTimeout(actualizarBienvenida, 20);
     }
   });
-})();</script></body></html>
+<!-- Pantalla de Login / Registro -->
+<div id="authOverlay" style="position:fixed;inset:0;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999;font-family:sans-serif;">
+  <div style="background:#fff;width:100%;max-width:360px;border-radius:12px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.25);">
+    <h2 id="authTitle" style="margin:0 0 6px;color:#0d47a1;">Iniciar sesión</h2>
+    <p style="margin:0 0 16px;color:#64748b;font-size:13px;">Cobros Gratis · Sincronización en la nube</p>
+    <input id="authEmail" type="email" placeholder="Correo electrónico" style="width:100%;padding:10px;margin:6px 0;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;">
+    <input id="authPass" type="password" placeholder="Contraseña (mín. 6 caracteres)" style="width:100%;padding:10px;margin:6px 0;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;">
+    <p id="authError" style="color:#dc2626;font-size:13px;min-height:18px;margin:4px 0;"></p>
+    <button id="authSubmit" style="width:100%;padding:10px;background:#1565c0;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:bold;">
+      Entrar
+    </button>
+    <button id="authToggle" style="width:100%;margin-top:10px;background:none;border:none;color:#1565c0;cursor:pointer;font-weight:600;">
+      ¿No tienes cuenta? Regístrate aquí
+    </button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC2goK1atGbw-n2syXoztriSaebo...", // <--- pega tu apiKey completa
+    authDomain: "cobros-gratis.firebaseapp.com",
+    projectId: "cobros-gratis",
+    storageBucket: "cobros-gratis.firebasestorage.app",
+    messagingSenderId: "237535546354",
+    appId: "1:237535546354:web:ac933ea873ee206...", // <--- pega tu appId completo
+    measurementId: "G-HLSGVLZ3EJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let isRegister = false;
+  let currentUser = null;
+
+  const overlay = document.getElementById('authOverlay');
+  const title = document.getElementById('authTitle');
+  const emailInput = document.getElementById('authEmail');
+  const passInput = document.getElementById('authPass');
+  const errorEl = document.getElementById('authError');
+  const submitBtn = document.getElementById('authSubmit');
+  const toggleBtn = document.getElementById('authToggle');
+
+  toggleBtn.addEventListener('click', () => {
+    isRegister = !isRegister;
+    title.textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesión';
+    submitBtn.textContent = isRegister ? 'Registrarme' : 'Entrar';
+    toggleBtn.textContent = isRegister
+      ? '¿Ya tienes cuenta? Inicia sesión'
+      : '¿No tienes cuenta? Regístrate aquí';
+    errorEl.textContent = '';
+  });
+
+  submitBtn.addEventListener('click', async () => {
+    const email = emailInput.value.trim();
+    const pass = passInput.value;
+    errorEl.textContent = '';
+    if (!email || pass.length < 6) {
+      errorEl.textContent = 'Ingresa un correo válido y contraseña de al menos 6 caracteres.';
+      return;
+    }
+    try {
+      if (isRegister) {
+        await createUserWithEmailAndPassword(auth, email, pass);
+      } else {
+        await signInWithEmailAndPassword(auth, email, pass);
+      }
+    } catch (err) {
+      errorEl.textContent = err.message;
+    }
+  });
+
+  // Guardar datos del usuario en Firestore
+  window.guardarEnNube = async function (clave, datos) {
+    if (!currentUser) return;
+    await setDoc(doc(db, "usuarios", currentUser.uid), {
+      [clave]: datos,
+      actualizado: new Date().toISOString()
+    }, { merge: true });
+  };
+
+  // Cargar datos del usuario desde Firestore
+  window.cargarDeNube = async function () {
+    if (!currentUser) return null;
+    const snap = await getDoc(doc(db, "usuarios", currentUser.uid));
+    return snap.exists() ? snap.data() : null;
+  };
+
+  window.cerrarSesion = () => signOut(auth);
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (user) {
+      overlay.style.display = 'none';
+      const datosNube = await window.cargarDeNube();
+      if (datosNube) {
+        Object.keys(datosNube).forEach((k) => {
+          if (k !== 'actualizado') {
+            localStorage.setItem(k, JSON.stringify(datosNube[k]));
+          }
+        });
+      }
+    } else {
+      overlay.style.display = 'flex';
+    }
+  });
+</script>
+</body>
+</html>
